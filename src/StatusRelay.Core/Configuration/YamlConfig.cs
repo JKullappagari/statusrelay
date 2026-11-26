@@ -144,6 +144,58 @@ public static class YamlConfig
             .Serialize(document);
     }
 
+    /// <summary>
+    /// The setup a public read-only copy hands out, as a config/statusrelay.json someone can start their own copy with:
+    /// its sources and advisory settings only. No channels, connections or sign-in, no env:/file: references (they point
+    /// at the other machine), no secret-looking settings, and no user name or password inside an address.
+    /// </summary>
+    public static string ExportShared(StatusRelayOptions options)
+    {
+        var sources = options.Sources
+            .Where(s => string.IsNullOrEmpty(s.Connection))
+            .Select(s => Clean(new Dictionary<string, object?>
+            {
+                ["Id"] = s.Id,
+                ["Name"] = s.Name,
+                ["Type"] = s.Type,
+                ["Url"] = WithoutUserInfo(s.Url),
+                ["PollInterval"] = s.PollInterval?.ToString(),
+                ["Enabled"] = s.Enabled ? null : false,
+                ["Components"] = s.Components.Count > 0 ? s.Components : null,
+                ["Settings"] = SharedSettings(s.Settings),
+            })).ToList();
+        var document = new Dictionary<string, object?>
+        {
+            ["StatusRelay"] = new Dictionary<string, object?>
+            {
+                ["Sources"] = sources,
+                ["Advisories"] = new Dictionary<string, object?>
+                {
+                    ["Enabled"] = options.Advisories.Enabled,
+                    ["IncludeHigh"] = options.Advisories.IncludeHigh,
+                    ["IncludeMicrosoft"] = options.Advisories.IncludeMicrosoft,
+                    ["MaxAgeDays"] = options.Advisories.MaxAgeDays,
+                    ["VendorScores"] = options.Advisories.VendorScores,
+                    ["Keywords"] = options.Advisories.Keywords,
+                },
+            },
+        };
+        return System.Text.Json.JsonSerializer.Serialize(document, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+    }
+
+    private static Dictionary<string, string>? SharedSettings(Dictionary<string, string> settings)
+    {
+        var kept = settings
+            .Where(s => !string.IsNullOrEmpty(s.Value) && !IsReference(s.Value) && !LooksSecret(s.Key))
+            .ToDictionary(s => s.Key, s => s.Value);
+        return kept.Count > 0 ? kept : null;
+    }
+
+    private static string? WithoutUserInfo(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.UserInfo.Length > 0
+            ? new UriBuilder(uri) { UserName = "", Password = "" }.Uri.ToString()
+            : url;
+
     /// <summary>Keeps what is safe to commit. References stay, because they hold no secret; literal values of secret-looking settings go.</summary>
     private static Dictionary<string, string>? PublicSettings(Dictionary<string, string> settings)
     {

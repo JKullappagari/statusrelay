@@ -19,6 +19,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddStatusRelay(this IServiceCollection services, IConfiguration configuration, string contentRoot)
     {
         services.Configure<StatusRelayOptions>(configuration.GetSection(StatusRelayOptions.SectionName));
+        services.Configure<StatusRelayOptions>(options => SettingKeys.Restore(options, configuration.GetSection(StatusRelayOptions.SectionName)));
 
         // Worked out here rather than from the options, because these settings feed into the options.
         var dataPath = configuration[$"{StatusRelayOptions.SectionName}:DataPath"] ?? "data";

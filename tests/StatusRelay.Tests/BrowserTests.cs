@@ -126,6 +126,7 @@ public sealed class ReadOnlyBrowserApp : BrowserApp
     {
         builder.UseSetting("StatusRelay:Auth:ReadOnly", "true");
         builder.UseSetting("StatusRelay:Auth:ReadOnlyLink", Link);
+        builder.UseSetting("StatusRelay:Auth:ReadOnlyDownload", "true");
     }
 }
 
@@ -368,6 +369,13 @@ public sealed class ReadOnlyBrowserTests(ReadOnlyBrowserApp app) : BrowserPage(a
         await Assertions.Expect(note).ToContainTextAsync("Alerts.");
         await Assertions.Expect(note.GetByRole(AriaRole.Link, new() { Name = "How to run your own copy" }))
             .ToHaveAttributeAsync("href", ReadOnlyBrowserApp.Link);
+
+        // The setup can be taken away to start another copy, without leaving the page.
+        var download = _page.WaitForDownloadAsync();
+        await note.GetByRole(AriaRole.Link, new() { Name = "Download this setup" }).ClickAsync();
+        var file = await download;
+        Assert.Equal("statusrelay.json", file.SuggestedFilename);
+        Assert.Contains("\"Vendor\"", await File.ReadAllTextAsync(await file.PathAsync()));
 
         foreach (var hidden in new[] { "#refresh", "#signin-open", "#key-open", "#add-section", "#settings-section", "#channels-section" })
             await Assertions.Expect(_page.Locator(hidden)).ToBeHiddenAsync();

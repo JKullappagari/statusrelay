@@ -176,6 +176,12 @@ api.MapGet("/config/export", (IOptionsMonitor<StatusRelayOptions> options) =>
     Results.Text(YamlConfig.Export(options.CurrentValue), "text/yaml"))
     .RequireAuthorization(AuthPolicies.Admin);
 
+// A read-only copy can hand out its providers, so a visitor can start their own copy with them. Off unless turned on.
+api.MapGet("/setup", (IOptionsMonitor<StatusRelayOptions> options) =>
+    auth.ReadOnly && auth.ReadOnlyDownload
+        ? Results.File(System.Text.Encoding.UTF8.GetBytes(YamlConfig.ExportShared(options.CurrentValue)), "application/json", "statusrelay.json")
+        : Results.NotFound());
+
 // Sends a sample message so a new channel can be checked without waiting for an incident.
 api.MapPost("/channels/{id}/test", async (string id, ChannelRegistry registry, NotificationDispatcher dispatcher, CancellationToken ct) =>
 {

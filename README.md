@@ -243,19 +243,21 @@ To put a copy on the internet for anyone to look at, turn on `ReadOnly`:
 "StatusRelay": {
   "Auth": {
     "ReadOnly": true,
-    "ReadOnlyLink": "https://github.com/you/statusrelay"
+    "ReadOnlyLink": "https://github.com/you/statusrelay",
+    "ReadOnlyDownload": true
   }
 }
 ```
 
-Or as environment variables: `StatusRelay__Auth__ReadOnly=true` and `StatusRelay__Auth__ReadOnlyLink=…`.
+Or as environment variables: `StatusRelay__Auth__ReadOnly=true`, `StatusRelay__Auth__ReadOnlyLink=…` and `StatusRelay__Auth__ReadOnlyDownload=true`.
 
 A read-only copy:
 
 - shows provider status, incident history and security advisories to everyone, with no sign-in;
 - refuses every change, even with the admin key or an admin sign-in, and hides **Check now**, **Add a provider**, the settings screen and the sign-in buttons;
 - sends nothing, holds no credentials and takes nothing in: notification channels, connections, sources that use a connection, inbound webhooks and email sources are dropped, whether they come from the config file or were saved earlier on the settings screen;
-- shows a short panel explaining what a full install also does, with a link to `ReadOnlyLink` if you set one (it must be a full http or https address).
+- shows a short panel explaining what a full install also does, with a link to `ReadOnlyLink` if you set one (it must be a full http or https address);
+- with `ReadOnlyDownload` on, offers **Download this setup**: a `statusrelay.json` with its providers and security advisory settings, so a visitor can start their own copy with the same list and change it there. It holds no channels, connections, secret-looking settings or `env:`/`file:` references, and user names and passwords are removed from addresses. It does show each provider's address, so leave it off if an address holds a key.
 
 Providers come from `config/statusrelay.json` as usual; edit that file to change them. The NVD API key, if set, stays on the server and is never shown.
 
@@ -391,6 +393,7 @@ Items whose status means resolved or completed are treated as closed.
 | `POST /api/channels/{id}/test` | Send a sample message (admin); limited to once per 30 seconds per channel |
 | `GET /api/advisories?severity=Critical&keyword=php&from=...&to=...&exploited=true` | Security advisories; all filters optional |
 | `GET /api/advisories/top` | The top three advisories of the last two days, as shown under the provider list |
+| `GET /api/setup` | A read-only copy's providers as `statusrelay.json`, when `ReadOnlyDownload` is on |
 | `GET /api/config/export` | Your setup as YAML, without secrets (admin) |
 | `GET /api/admin/config` | Everything the settings screen shows (admin). Secrets are masked |
 | `POST /api/admin/{sources,channels,connections}`, `PUT` and `DELETE` with `/{id}` | Add, change or remove (admin) |

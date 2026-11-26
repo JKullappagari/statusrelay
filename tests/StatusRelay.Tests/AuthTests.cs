@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using StatusRelay.Core.Configuration;
@@ -124,6 +125,53 @@ public sealed class AuthTests : IDisposable
         Assert.Equal(["Public page"], options.Sources.Select(s => s.Name));
         Assert.Empty(options.Channels);
         Assert.Empty(options.Connections);
+    }
+
+    [Fact]
+    public async Task A_read_only_copy_hands_out_its_setup_only_when_allowed_and_without_secrets()
+    {
+        (string, string)[] sources =
+        [
+            ("StatusRelay:Sources:0:Id", "vendor"), ("StatusRelay:Sources:0:Name", "Vendor"), ("StatusRelay:Sources:0:Type", "statuspage"),
+            ("StatusRelay:Sources:0:Url", "https://status.vendor.test"), ("StatusRelay:Sources:0:Components:0", "API"),
+            ("StatusRelay:Sources:1:Id", "feed"), ("StatusRelay:Sources:1:Name", "Feed"), ("StatusRelay:Sources:1:Type", "json"),
+            ("StatusRelay:Sources:1:Url", "https://bob:hunter2@feed.vendor.test/status"),
+            ("StatusRelay:Sources:1:Settings:itemsPath", "$.incidents"), ("StatusRelay:Sources:1:Settings:apiKey", "Bearer abc"), ("StatusRelay:Sources:1:Settings:header:Authorization", "Bearer xyz"),
+            ("StatusRelay:Sources:1:Settings:token", "env:FEED_TOKEN"),
+            ("StatusRelay:Channels:0:Name", "Team"), ("StatusRelay:Channels:0:Type", "webhook"), ("StatusRelay:Channels:0:Url", "https://hooks.vendor.test/x"),
+            ("StatusRelay:Advisories:Enabled", "true"), ("StatusRelay:Advisories:Keywords:0", "PHP"), ("StatusRelay:Advisories:NvdApiKey", "nvd-key"),
+        ];
+
+        // Off unless asked for, and never on a full install, where the settings screen has an export of its own.
+        var off = App([("ReadOnly", "true"), .. sources]).CreateClient();
+        Assert.Equal(HttpStatusCode.NotFound, (await off.GetAsync("/api/setup")).StatusCode);
+        Assert.False((await Me(off)).GetProperty("setupDownload").GetBoolean());
+        var full = App([("ReadOnlyDownload", "true"), .. sources]).CreateClient();
+        Assert.Equal(HttpStatusCode.NotFound, (await full.GetAsync("/api/setup")).StatusCode);
+
+        var onApp = App([("ReadOnly", "true"), ("ReadOnlyDownload", "true"), .. sources]);
+        var on = onApp.CreateClient();
+        // The app itself keeps the header setting under its full name.
+        Assert.Equal("Bearer xyz", onApp.Services.GetRequiredService<IOptionsMonitor<StatusRelayOptions>>().CurrentValue.Sources[1].Settings["header:Authorization"]);
+        Assert.True((await Me(on)).GetProperty("setupDownload").GetBoolean());
+        var response = await on.GetAsync("/api/setup");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("statusrelay.json", response.Content.Headers.ContentDisposition?.FileName?.Trim('"'));
+        var text = await response.Content.ReadAsStringAsync();
+        foreach (var secret in new[] { "hunter2", "bob", "Bearer abc", "Bearer xyz", "header", "FEED_TOKEN", "nvd-key", "hooks.vendor.test", "Channels" })
+            Assert.DoesNotContain(secret, text);
+
+        // The file starts a new copy with the same providers.
+        var copy = new StatusRelayOptions();
+        new ConfigurationBuilder()
+            .AddJsonStream(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(text))).Build()
+            .GetSection("StatusRelay").Bind(copy);
+        Assert.Equal(["vendor", "feed"], copy.Sources.Select(s => s.Id));
+        Assert.Equal(["API"], copy.Sources[0].Components);
+        Assert.Equal("https://feed.vendor.test/status", copy.Sources[1].Url);
+        Assert.Equal(new Dictionary<string, string> { ["itemsPath"] = "$.incidents" }, copy.Sources[1].Settings);
+        Assert.True(copy.Advisories.Enabled);
+        Assert.Equal(["PHP"], copy.Advisories.Keywords);
     }
 
     private string MakeCertificate(string password)

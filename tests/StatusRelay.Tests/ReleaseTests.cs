@@ -99,6 +99,60 @@ public class YamlConfigTests
         Assert.Equal("22:00", options.Channels[0].QuietHours!.Start);
     }
 
+    [Theory]
+    [InlineData("json")]
+    [InlineData("yaml")]
+    [InlineData("environment")]
+    public void Setting_names_with_a_colon_keep_their_full_name(string format)
+    {
+        var builder = new ConfigurationBuilder();
+        switch (format)
+        {
+            case "json":
+                builder.AddJsonStream(new MemoryStream(System.Text.Encoding.UTF8.GetBytes("""
+                    { "StatusRelay": {
+                        "Sources": [ { "Name": "Feed", "Type": "json", "Settings": { "itemsPath": "$", "header:Authorization": "Bearer a" } } ],
+                        "Channels": [ { "Name": "Hook", "Type": "webhook", "Settings": { "header:X-Token": "env:HOOK_TOKEN" } } ],
+                        "Connections": [ { "Name": "api", "Kind": "bearer", "Settings": { "header:X-Tenant": "t1" } } ] } }
+                    """)));
+                break;
+            case "yaml":
+                builder.AddInMemoryCollection(YamlConfig.Flatten("""
+                    StatusRelay:
+                      Sources:
+                        - Name: Feed
+                          Settings: { itemsPath: $, "header:Authorization": Bearer a }
+                      Channels:
+                        - Name: Hook
+                          Settings: { "header:X-Token": "env:HOOK_TOKEN" }
+                      Connections:
+                        - Name: api
+                          Settings: { "header:X-Tenant": t1 }
+                    """));
+                break;
+            default:
+                // StatusRelay__Sources__0__Settings__header__Authorization and so on.
+                builder.AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["StatusRelay:Sources:0:Name"] = "Feed",
+                    ["StatusRelay:Sources:0:Settings:itemsPath"] = "$",
+                    ["StatusRelay:Sources:0:Settings:header:Authorization"] = "Bearer a",
+                    ["StatusRelay:Channels:0:Name"] = "Hook",
+                    ["StatusRelay:Channels:0:Settings:header:X-Token"] = "env:HOOK_TOKEN",
+                    ["StatusRelay:Connections:0:Name"] = "api",
+                    ["StatusRelay:Connections:0:Settings:header:X-Tenant"] = "t1",
+                });
+                break;
+        }
+        var section = builder.Build().GetSection("StatusRelay");
+        var options = section.Get<StatusRelayOptions>()!;
+        SettingKeys.Restore(options, section);
+
+        Assert.Equal(new Dictionary<string, string> { ["itemsPath"] = "$", ["header:Authorization"] = "Bearer a" }, options.Sources[0].Settings);
+        Assert.Equal(new Dictionary<string, string> { ["header:X-Token"] = "env:HOOK_TOKEN" }, options.Channels[0].Settings);
+        Assert.Equal(new Dictionary<string, string> { ["header:X-Tenant"] = "t1" }, options.Connections[0].Settings);
+    }
+
     [Fact]
     public void An_optional_file_in_a_missing_folder_is_not_an_error()
     {

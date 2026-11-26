@@ -40,6 +40,12 @@ public sealed class AuthOptions
     /// <summary>Where the read-only page points people to find out more, such as the project's repository.</summary>
     public string? ReadOnlyLink { get; set; }
 
+    /// <summary>
+    /// Lets visitors of a read-only copy download its providers and advisory settings as a config file, to start their
+    /// own copy with. Off by default, because it shows each source's address; nothing secret is included.
+    /// </summary>
+    public bool ReadOnlyDownload { get; set; }
+
     /// <summary>Addresses of reverse proxies whose forwarded headers are believed. Nothing else can set them.</summary>
     public List<string> TrustedProxies { get; set; } = [];
 
@@ -279,6 +285,7 @@ public static class StatusRelayAuth
             AdminKeyAccepted = !string.IsNullOrEmpty(auth.AdminKey) && !auth.ReadOnly,
             ReadOnly = auth.ReadOnly,
             ReadOnlyLink = auth.ReadOnly ? auth.ReadOnlyLink : null,
+            SetupDownload = auth.ReadOnly && auth.ReadOnlyDownload,
         });
 
         // Windows sign-in only happens in answer to a 401, so this is what makes the browser sign in.

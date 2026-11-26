@@ -488,6 +488,7 @@ async function checkAccess() {
 
   // A read-only copy explains what a full install adds; signing in would change nothing, so it isn't offered.
   document.getElementById("readonly-note").hidden = !me.readOnly;
+  document.getElementById("readonly-download").hidden = !me.setupDownload;
   document.getElementById("no-sources-add").hidden = !me.canAdmin;
   const link = safeUrl(me.readOnlyLink);
   document.getElementById("readonly-more").hidden = !link;
