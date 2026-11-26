@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "StatusRelay": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "applicationUrl": "http://localhost:5080",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "StatusRelay__ConfigFile": "../../config/statusrelay.json",
+        "StatusRelay__DataPath": "../../data"
+      }
+    }
+  }
+}

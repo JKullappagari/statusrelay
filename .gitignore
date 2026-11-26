@@ -1,0 +1,16 @@
+# Build output
+bin/
+obj/
+publish/
+*.user
+.vs/
+.vscode/
+.idea/
+TestResults/
+
+# Local runtime data and your own configuration (the example file is committed)
+data/
+config/statusrelay.json
+
+# Passwords for docker compose
+.env

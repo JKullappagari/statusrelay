@@ -1,0 +1,30 @@
+{
+  "page_title": "OpenAI",
+  "page_url": "https://status.openai.com",
+  "ongoing_incidents": [
+    {
+      "id": "01M5Y60NQGGN514EB3943V94EN",
+      "name": "Elevated error rates for Code Reviews",
+      "status": "monitoring",
+      "url": "https://status.openai.com/incidents/01M5Y60NQGGN514EB3943V94EN",
+      "last_update_at": "2026-10-29T12:00:00Z",
+      "last_update_message": "We've applied a mitigation and are monitoring.",
+      "current_worst_impact": "degraded_performance",
+      "affected_components": [ { "id": "a1", "name": "Codex Web", "group_name": "Codex", "current_status": "degraded_performance" } ]
+    }
+  ],
+  "in_progress_maintenances": [],
+  "scheduled_maintenances": [
+    {
+      "id": "m2",
+      "name": "Essential maintenance",
+      "status": "maintenance_scheduled",
+      "url": "https://status.openai.com/incidents/m2",
+      "last_update_at": "2026-10-25T12:00:00Z",
+      "last_update_message": "We're upgrading network hardware.",
+      "affected_components": [],
+      "starts_at": "2026-11-05T02:00:00Z",
+      "ends_at": "2026-11-05T04:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "result": {
+    "status_overall": { "updated": "2026-10-26T09:08:00Z", "status": "Service Disruption", "status_code": 500 },
+    "status": [
+      {
+        "id": "comp1",
+        "name": "Halo Core Application",
+        "updated": "2026-10-26T09:08:00Z",
+        "status": "Service Disruption",
+        "status_code": 500,
+        "containers": [
+          { "id": "uk", "name": "UK", "status": "Operational", "status_code": 100 },
+          { "id": "apac", "name": "APAC", "status": "Operational", "status_code": 100 },
+          { "id": "me", "name": "Middle East", "status": "Service Disruption", "status_code": 500 }
+        ]
+      },
+      {
+        "id": "comp2",
+        "name": "Trials",
+        "status": "Operational",
+        "status_code": 100,
+        "containers": [ { "id": "uk", "name": "UK", "status": "Operational", "status_code": 100 } ]
+      }
+    ],
+    "incidents": [
+      {
+        "_id": "6adf180278316b05ca79a309",
+        "name": "Middle East region offline",
+        "datetime_open": "2026-10-26T09:06:00Z",
+        "messages": [
+          { "details": "The Bahrain region is unavailable.", "state": 200, "status": 500, "datetime": "2026-10-26T09:06:00Z" },
+          { "details": "There is no current timeline for restoring service.", "state": 300, "status": 500, "datetime": "2026-10-26T09:08:00Z" }
+        ],
+        "components_affected": [ { "_id": "comp1", "name": "Halo Core Application" } ],
+        "containers_affected": [ { "_id": "me", "name": "Middle East" } ]
+      }
+    ],
+    "maintenance": {
+      "active": [],
+      "upcoming": [
+        {
+          "_id": "m1",
+          "name": "Datacenter maintenance",
+          "datetime_open": "2026-10-27T22:42:58Z",
+          "datetime_planned_start": "2026-11-03T16:00:00Z",
+          "datetime_planned_end": "2026-11-04T21:00:00Z",
+          "messages": [ { "details": "Routine maintenance.", "datetime": "2026-10-30T10:00:00Z" } ]
+        }
+      ]
+    }
+  }
+}

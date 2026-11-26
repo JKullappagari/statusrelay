@@ -1,0 +1,52 @@
+{
+  "page": { "id": "kctbh9vrtdwd", "name": "GitHub", "url": "https://www.githubstatus.com", "updated_at": "2026-10-30T10:00:00Z" },
+  "status": { "indicator": "minor", "description": "Minor Service Outage" },
+  "components": [
+    { "id": "grp1", "name": "Core", "status": "degraded_performance", "group": true, "group_id": null },
+    { "id": "c1", "name": "Git Operations", "status": "operational", "group": false, "group_id": "grp1" },
+    { "id": "c2", "name": "Actions", "status": "degraded_performance", "group": false, "group_id": "grp1" },
+    { "id": "c3", "name": "Pages", "status": "operational", "group": false, "group_id": null },
+    { "id": "c4", "name": "Copilot", "status": "partial_outage", "group": false, "group_id": null }
+  ],
+  "incidents": [
+    {
+      "id": "inc1",
+      "name": "Delays in Actions runs",
+      "status": "identified",
+      "impact": "minor",
+      "created_at": "2026-10-30T09:00:00Z",
+      "updated_at": "2026-10-30T09:40:00Z",
+      "started_at": "2026-10-30T08:55:00Z",
+      "shortlink": "https://stspg.io/inc1",
+      "incident_updates": [
+        { "status": "identified", "body": "We have <b>identified</b> the cause.", "created_at": "2026-10-30T09:40:00Z" },
+        { "status": "investigating", "body": "We are investigating.", "created_at": "2026-10-30T09:00:00Z" }
+      ],
+      "components": [ { "name": "Actions" } ]
+    },
+    {
+      "id": "inc2",
+      "name": "Copilot errors",
+      "status": "investigating",
+      "impact": "major",
+      "created_at": "2026-10-30T09:30:00Z",
+      "updated_at": "2026-10-30T09:30:00Z",
+      "shortlink": "https://stspg.io/inc2",
+      "incident_updates": [ { "status": "investigating", "body": "Investigating elevated errors.", "created_at": "2026-10-30T09:30:00Z" } ],
+      "components": [ { "name": "Copilot" } ]
+    }
+  ],
+  "scheduled_maintenances": [
+    {
+      "id": "mnt1",
+      "name": "Database upgrade",
+      "status": "scheduled",
+      "impact": "maintenance",
+      "scheduled_for": "2026-11-02T14:00:00Z",
+      "scheduled_until": "2026-11-02T17:00:00Z",
+      "shortlink": "https://stspg.io/mnt1",
+      "incident_updates": [ { "status": "scheduled", "body": "We will upgrade the database.", "created_at": "2026-10-26T19:39:00Z" } ],
+      "components": [ { "name": "Pages" } ]
+    }
+  ]
+}

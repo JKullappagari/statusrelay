@@ -1,0 +1,21 @@
+# Quick start:
+#   cp config/statusrelay.example.json config/statusrelay.json   (then edit it)
+#   docker compose up -d
+#   open http://localhost:8080
+services:
+  statusrelay:
+    build: .
+    # Or use the published image once it exists:
+    # image: ghcr.io/OWNER/statusrelay:latest
+    container_name: statusrelay
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./config:/app/config:ro
+      - statusrelay-data:/app/data
+    environment:
+      - TZ=UTC
+
+volumes:
+  statusrelay-data:

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Azure Status</title>
+  <entry>
+    <id>urn:azure:issue:ABC-123</id>
+    <title>Storage - West Europe - Applying mitigation</title>
+    <link rel="alternate" href="https://azure.status.microsoft/en-us/status" />
+    <published>2026-10-30T09:00:00Z</published>
+    <updated>2026-10-30T09:45:00Z</updated>
+    <summary>Summary of impact: customers may see errors when accessing storage accounts.</summary>
+  </entry>
+  <entry>
+    <id>urn:azure:issue:OLD-1</id>
+    <title>Old notice</title>
+    <link href="https://azure.status.microsoft/en-us/status/history" />
+    <published>2026-10-27T09:00:00Z</published>
+    <updated>2026-10-27T09:00:00Z</updated>
+    <summary>Summary of impact: an older notice.</summary>
+  </entry>
+</feed>

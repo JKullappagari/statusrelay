@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:a10="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>Power Platform Admin Center Status</title>
+    <link>https://status.cloud.microsoft/</link>
+    <description>Power Platform Admin Center Status</description>
+    <lastBuildDate>Sat, 14 Nov 2026 05:11:27 Z</lastBuildDate>
+    <item>
+      <guid isPermaLink="false">9b80edb9-2bb5-47fa-a1d3-8b53dbe65be1</guid>
+      <link>https://status.cloud.microsoft/</link>
+      <title>Power Platform Admin Center</title>
+      <description>&lt;div&gt;&lt;span&gt;This site is updated when service issues are preventing tenant administrators from accessing the Power Platform admin center to view Service health status. Alternatively, customers can navigate to the M365 admin center to view the Service health status for the Power Platform services and Dynamics 365 applications.&lt;/span&gt;&lt;/div&gt;</description>
+      <pubDate>Sat, 14 Nov 2026 05:11:00 Z</pubDate>
+      <status>Available</status>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StatusRelay</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="./">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="5" cy="11" r="3.2"/><circle cx="17" cy="11" r="3.2"/><path d="M8.5 11h5"/></svg>
+      StatusRelay
+    </a>
+    <div class="bar-actions">
+      <span id="checked" class="muted" aria-live="polite"></span>
+      <span id="who" class="muted" hidden></span>
+      <button id="signin-open" type="button" class="quiet" hidden>Sign in</button>
+      <button id="key-open" type="button" class="quiet" hidden>Admin key</button>
+      <button id="logout" type="button" class="quiet" hidden>Sign out</button>
+      <button id="refresh" type="button" hidden>Check now</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="signin" class="signin" aria-labelledby="signin-title" hidden>
+      <h1 id="signin-title">Sign in to StatusRelay</h1>
+      <form id="login-form" hidden>
+        <label for="login-user">User name</label>
+        <input id="login-user" autocomplete="username" required>
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" autocomplete="current-password" required>
+        <button type="submit">Sign in</button>
+      </form>
+      <p id="signin-sso" hidden><a class="button" href="auth/login">Sign in</a></p>
+      <p id="signin-proxy" class="muted" hidden>Sign-in is handled by your organisation's proxy, and it did not identify you.</p>
+      <p id="signin-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <form id="key-form" class="signin" hidden>
+      <label for="key-value">Admin key</label>
+      <input id="key-value" type="password" autocomplete="off" required>
+      <button type="submit">Use key</button>
+      <p class="muted">Kept in this browser tab only.</p>
+    </form>
+
+    <section class="answer" aria-labelledby="headline">
+      <h1 id="headline">Loading provider status…</h1>
+      <p id="subline" class="muted"></p>
+      <div id="lamps" class="lamps" role="list" aria-label="Providers by status"></div>
+      <div id="top-advisories" class="top-advisories" hidden>
+        <h2 id="top-advisories-title">Top security advisories, last 2 days</h2>
+        <ul id="top-advisory-list" aria-labelledby="top-advisories-title"></ul>
+        <a href="#advisories-section" id="all-advisories">See all advisories</a>
+      </div>
+    </section>
+
+    <section aria-labelledby="readonly-title" id="readonly-note" class="content readonly-note" hidden>
+      <h2 id="readonly-title">A read-only demo</h2>
+      <p>This copy shows live provider status, incident history and security advisories. Nothing here can be changed. A full install also does these, which are switched off here:</p>
+      <ul>
+        <li><strong>Alerts.</strong> When a provider's status changes, it tells Teams, Slack, Discord, Google Chat, email, PagerDuty and other channels, with routing rules, severity filters and quiet hours.</li>
+        <li><strong>Sources that need sign-in.</strong> Saved connections read Microsoft 365, Azure Service Health and other APIs, with their secrets encrypted.</li>
+        <li><strong>Webhooks and email from vendors</strong>, for providers that push updates instead of publishing a status page.</li>
+        <li><strong>A settings screen</strong> to add providers, channels and connections without editing files.</li>
+      </ul>
+      <p id="readonly-more" hidden><a id="readonly-link" rel="noopener">How to run your own copy</a></p>
+    </section>
+
+    <section aria-labelledby="providers-title" class="content">
+      <h2 id="providers-title">Providers</h2>
+      <ul id="providers" class="providers"></ul>
+      <p id="no-sources" class="empty" hidden>
+        No providers are set up yet. Add them to <code>config/statusrelay.json</code><span id="no-sources-add">, or use
+        <a href="#add">Add a provider</a> below to work out the settings for a status page</span>.
+      </p>
+    </section>
+
+    <section aria-labelledby="add" id="add-section" class="add content" hidden>
+      <h2 id="add">Add a provider</h2>
+      <p class="muted">Paste the address of a status page. StatusRelay works out how to read it, then you can add it.</p>
+      <form id="detect-form">
+        <label for="detect-url">Status page address</label>
+        <div class="field">
+          <input id="detect-url" type="text" inputmode="url" spellcheck="false" required placeholder="www.githubstatus.com" autocomplete="off">
+          <button type="submit">Check page</button>
+        </div>
+      </form>
+      <div id="detect-result" aria-live="polite"></div>
+    </section>
+
+    <section aria-labelledby="incidents-title" id="incidents-section" class="content" hidden>
+      <details class="fold">
+        <summary><h2 id="incidents-title">Open incidents and maintenance</h2> <span id="incidents-count" class="count"></span></summary>
+        <ol id="incidents" class="incidents"></ol>
+      </details>
+    </section>
+
+    <section aria-labelledby="upcoming-title" id="upcoming-section" class="content" hidden>
+      <details class="fold">
+        <summary><h2 id="upcoming-title">Upcoming maintenance</h2> <span id="upcoming-count" class="count"></span></summary>
+        <ol id="upcoming" class="incidents"></ol>
+        <details id="upcoming-more" class="more" hidden>
+          <summary></summary>
+          <ol class="incidents"></ol>
+        </details>
+      </details>
+    </section>
+
+    <section aria-labelledby="advisories-title" id="advisories-section" class="content" hidden>
+      <details class="fold">
+        <summary><h2 id="advisories-title">Security advisories</h2> <span id="advisories-count" class="count"></span></summary>
+        <form id="advisory-filters" class="filters">
+          <label>Severity
+            <select id="advisory-severity">
+              <option value="">Any severity</option>
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+            </select>
+          </label>
+          <label>Search <input type="search" id="advisory-keyword" placeholder="PHP, OpenSSL…"></label>
+          <label>From <input type="date" id="advisory-from"></label>
+          <label>To <input type="date" id="advisory-to"></label>
+          <label class="check"><input type="checkbox" id="advisory-exploited"> Actively exploited only</label>
+        </form>
+        <p id="advisory-problem" class="error" hidden></p>
+        <ol id="advisories" class="advisories"></ol>
+        <p id="no-advisories" class="empty muted" hidden></p>
+      </details>
+    </section>
+
+    <section aria-labelledby="channels-title" id="channels-section" class="content" hidden>
+      <h2 id="channels-title">Notifications</h2>
+      <ul id="channels" class="channels"></ul>
+    </section>
+
+    <section aria-labelledby="settings-title" id="settings-section" class="content" hidden>
+      <details class="fold" id="settings-fold">
+        <summary><h2 id="settings-title">Settings</h2></summary>
+        <p id="settings-warning" class="warning" role="status" hidden></p>
+        <div id="settings-lists"></div>
+      </details>
+    </section>
+
+    <section aria-labelledby="events-title" class="content">
+      <details class="fold">
+        <summary><h2 id="events-title">History</h2> <span id="events-count" class="count"></span></summary>
+        <form id="history-filters" class="filters">
+          <label>Provider
+            <select id="history-source"><option value="">All providers</option></select>
+          </label>
+          <label>Severity
+            <select id="history-impact">
+              <option value="">Any severity</option>
+              <option value="Maintenance">Maintenance or worse</option>
+              <option value="Degraded">Degraded or worse</option>
+              <option value="PartialOutage">Partial outage or worse</option>
+              <option value="MajorOutage">Major outage</option>
+            </select>
+          </label>
+          <label>From <input type="date" id="history-from"></label>
+          <label>To <input type="date" id="history-to"></label>
+        </form>
+        <ol id="events" class="events"></ol>
+        <p id="no-events" class="empty muted" hidden></p>
+        <p id="history-more" class="muted" hidden></p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="muted">
+    StatusRelay is open source under the MIT licence. Health check: <a href="health">/health</a>.
+  </footer>
+
+  <script src="app.js"></script>
+  <script src="help.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+{
+  "StatusRelay": {
+    "PublicUrl": "http://localhost:5080/",
+    "Advisories": {
+      "Enabled": false,
+      "Keywords": [ "PHP", "Node.js", "OpenSSL", "Windows", ".NET" ]
+    },
+    "Channels": [
+      {
+        "Name": "Ops team in Teams",
+        "Type": "teams",
+        "Url": "env:TEAMS_WEBHOOK_URL",
+        "Enabled": false,
+        "MinimumImpact": "Degraded",
+        "QuietHours": { "Start": "22:00", "End": "07:00", "TimeZone": "UTC" }
+      },
+      {
+        "Name": "Slack alerts",
+        "Type": "slack",
+        "Url": "env:SLACK_WEBHOOK_URL",
+        "Enabled": false,
+        "Sources": [ "GitHub", "Cloudflare" ]
+      },
+      {
+        "Name": "Email",
+        "Type": "email",
+        "Enabled": false,
+        "Settings": { "mailServer": "mail-server", "to": "ops@example.com" }
+      }
+    ],
+    "Connections": [
+      {
+        "Id": "mail-server",
+        "Name": "Mail server",
+        "Kind": "smtp",
+        "Settings": {
+          "host": "smtp.example.com",
+          "port": "587",
+          "from": "statusrelay@example.com",
+          "username": "statusrelay@example.com",
+          "password": "env:SMTP_PASSWORD"
+        }
+      }
+    ],
+    "Sources": [
+      { "Name": "GitHub", "Type": "statuspage", "Url": "https://www.githubstatus.com" },
+      { "Name": "Cloudflare", "Type": "statuspage", "Url": "https://www.cloudflarestatus.com", "PollInterval": "00:03:00" },
+      {
+        "Name": "Grafana Cloud",
+        "Type": "statuspage",
+        "Url": "https://status.grafana.com",
+        "Components": [ "Singapore", "Alerting" ]
+      },
+      { "Name": "Atlassian", "Type": "statuspage", "Url": "https://status.atlassian.com" },
+      { "Name": "Twilio", "Type": "statuspage", "Url": "https://status.twilio.com" },
+      { "Name": "HaloITSM", "Type": "statusio", "Url": "https://status.haloservicesolutions.com" },
+      { "Name": "Let's Encrypt", "Type": "statusio", "Url": "https://letsencrypt.status.io", "Settings": { "pageId": "55957a99e800baa4470002da" } },
+      { "Name": "OpenAI", "Type": "incidentio", "Url": "https://status.openai.com" },
+      {
+        "Name": "Azure",
+        "Type": "rss",
+        "Url": "https://azure.status.microsoft/en-us/status/feed/",
+        "Settings": { "activeWindowHours": "24" }
+      },
+      { "Name": "Port", "Type": "auto", "Url": "https://status.port.io" },
+      {
+        "Name": "Example JSON API",
+        "Type": "json",
+        "Url": "https://status.example.com/api/incidents",
+        "Enabled": false,
+        "Settings": {
+          "itemsPath": "data.incidents",
+          "idPath": "id",
+          "titlePath": "title",
+          "statusPath": "status",
+          "impactPath": "severity",
+          "updatedPath": "updated_at",
+          "messagePath": "latest_update.body",
+          "urlPath": "permalink",
+          "header:Authorization": "Bearer your-token-here"
+        }
+      }
+    ]
+  }
+}
