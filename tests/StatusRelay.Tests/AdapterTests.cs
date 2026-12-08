@@ -334,3 +334,108 @@ public class StatusTextTests
     [InlineData("No keywords at all.", IncidentState.Unknown)]
     public void Finds_first_state_in_text(string text, IncidentState expected) => Assert.Equal(expected, StatusText.FirstStateIn(text));
 }
+
+/// <summary>AdminLabs pages, such as Document360's. The fixture was saved from status.document360.com on 8 Dec 2026.</summary>
+public class AdminLabsAdapterTests
+{
+    private const string Origin = "https://status.document360.com";
+    private const string PageId = "107010e5-4082-11e8-88e9-000c29d658bc";
+    private static readonly DateTimeOffset Now = DateTimeOffset.Parse("2026-12-08T12:00:00Z");
+
+    private static SourceSnapshot Read(string json, params string[] components) =>
+        AdminLabsAdapter.Parse(JsonDocument.Parse(json).RootElement,
+            new SourceDefinition { Url = Origin, Components = [.. components] }, Origin, PageId, Now);
+
+    [Fact]
+    public void Reads_the_live_page_with_every_part_under_its_region()
+    {
+        var snapshot = Read(File.ReadAllText(Path.Combine("Fixtures", "adminlabs-status.json")));
+
+        Assert.Equal(ServiceHealth.Operational, snapshot.Overall);
+        Assert.Equal(15, snapshot.Components.Count);
+        Assert.Contains(snapshot.Components, c => c.FullName == "Europe / Knowledge base");
+        Assert.All(snapshot.Components, c => Assert.Equal(ServiceHealth.Operational, c.Health));
+        // Every incident on the live page is resolved or closed.
+        Assert.Empty(snapshot.Incidents);
+    }
+
+    private const string Trouble = """
+        {
+          "status_page_id": "107010e5-4082-11e8-88e9-000c29d658bc",
+          "name": "Document360 Status",
+          "overall_status_code": "warning",
+          "components": [
+            { "id": "eu", "name": "Europe", "state": "degradedPerformance", "state_label": "Degraded performance", "children": [
+              { "id": "kb", "name": "Knowledge base", "state": "partialOutage", "state_label": "Partial outage" },
+              { "id": "portal", "name": "Portal", "state": "operational", "state_label": "Operational" } ] },
+            { "id": "us", "name": "US", "state": "operational", "state_label": "Operational", "children": [
+              { "id": "us-kb", "name": "Knowledge base", "state": "operational", "state_label": "Operational" } ] }
+          ],
+          "incidents": [
+            { "id": "open-1", "title": "Slowness in the EU knowledge base", "state": "open",
+              "state_changes": [
+                { "state": "open", "created_at": "2026-12-08T10:00:00+00:00", "description": "We are looking into it." },
+                { "state": "resolutionInProgress", "created_at": "2026-12-08T11:00:00+00:00", "description": "A fix is <b>being rolled out</b>." } ],
+              "affected_components": [ { "id": "eu", "name": "Europe", "children": [ { "id": "kb", "name": "Knowledge base" } ] } ] }
+          ],
+          "resolved_incidents": [
+            { "id": "old-1", "title": "Old problem", "state": "resolved",
+              "state_changes": [ { "state": "resolved", "created_at": "2026-12-01T10:00:00+00:00", "description": "Fixed." } ],
+              "affected_components": [] }
+          ],
+          "maintenances": [
+            { "id": "mw-1", "title": "Database upgrade", "starts_at": "2026-12-10T22:00:00+00:00", "ends_at": "2026-12-10T23:00:00+00:00",
+              "state_changes": [], "affected_components": [ { "id": "us", "name": "US", "children": [] } ] },
+            { "id": "mw-0", "title": "Last week's upgrade", "starts_at": "2026-12-01T22:00:00+00:00", "ends_at": "2026-12-01T23:00:00+00:00",
+              "state_changes": [], "affected_components": [] }
+          ]
+        }
+        """;
+
+    [Fact]
+    public void Reads_open_incidents_degraded_parts_and_maintenance()
+    {
+        var snapshot = Read(Trouble);
+
+        Assert.Equal(ServiceHealth.PartialOutage, snapshot.Overall);
+        Assert.Equal(ServiceHealth.PartialOutage, snapshot.Components.Single(c => c.FullName == "Europe / Knowledge base").Health);
+
+        var incident = snapshot.Incidents.Single(i => !i.IsMaintenance);
+        Assert.Equal("open-1", incident.ExternalId);
+        Assert.Equal(IncidentState.Identified, incident.State);
+        Assert.Equal(ServiceHealth.PartialOutage, incident.Impact);
+        Assert.Equal(DateTimeOffset.Parse("2026-12-08T10:00:00Z"), incident.StartedAt);
+        Assert.Equal("A fix is being rolled out .", incident.LatestMessage);
+        Assert.Equal(["Europe / Knowledge base"], incident.AffectedComponents);
+        Assert.Equal($"{Origin}/status/incident/id/{PageId}-open-1", incident.Url);
+        Assert.Equal([IncidentState.Identified, IncidentState.Investigating], incident.Updates.Select(u => u.State));
+
+        // Upcoming maintenance is kept; finished maintenance is left out like any closed item.
+        var maintenance = snapshot.Incidents.Single(i => i.IsMaintenance);
+        Assert.Equal(IncidentState.MaintenanceScheduled, maintenance.State);
+        Assert.Equal(DateTimeOffset.Parse("2026-12-10T23:00:00Z"), maintenance.ScheduledUntil);
+    }
+
+    [Fact]
+    public void A_region_filter_keeps_only_that_region()
+    {
+        var snapshot = Read(Trouble, "US");
+
+        Assert.Equal(["US / Knowledge base"], snapshot.Components.Select(c => c.FullName));
+        Assert.Equal(["Database upgrade"], snapshot.Incidents.Select(i => i.Title));
+        Assert.Equal(ServiceHealth.Operational, snapshot.Overall);
+    }
+
+    [Fact]
+    public void Something_else_is_refused()
+    {
+        Assert.Throws<SourceFormatException>(() => Read("""{"page":{},"status":{}}"""));
+    }
+
+    [Theory]
+    [InlineData("""<script>url: "/status/subscribe/id/107010E5-4082-11e8-88e9-000c29d658bc"</script>""", "107010e5-4082-11e8-88e9-000c29d658bc")]
+    [InlineData("""<a href="/status/incident/id/107010e5-4082-11e8-88e9-000c29d658bc-ed695e8d-03f6-11f0-8d2d-000c29cdc144">""", "107010e5-4082-11e8-88e9-000c29d658bc")]
+    [InlineData("<html>no ids here</html>", null)]
+    public void Finds_page_id_in_html(string html, string? expected) =>
+        Assert.Equal(expected, AdminLabsAdapter.FindPageIdInHtml(html));
+}

@@ -1,0 +1,220 @@
+{
+  "status_page_id": "107010e5-4082-11e8-88e9-000c29d658bc",
+  "refreshed_at": "2026-12-08T14:38:27+00:00",
+  "name": "Document360 Status",
+  "description": null,
+  "overall_status_code": "ok",
+  "components": [
+    {
+      "id": "0f4183f9-2714-11ef-8d2d-000c29cdc144",
+      "name": "Europe",
+      "state": "operational",
+      "state_label": "Operational",
+      "description": "Monitor services in EU environment",
+      "children": [
+        {
+          "id": "b46f769d-2715-11ef-8d2d-000c29cdc144",
+          "name": "Knowledge base",
+          "state": "operational",
+          "state_label": "Operational",
+          "description": "Monitor Document360 Knowledge base"
+        },
+        {
+          "id": "e19ea59b-2715-11ef-8d2d-000c29cdc144",
+          "name": "Portal",
+          "state": "operational",
+          "state_label": "Operational",
+          "description": "Monitor Document360 Portal"
+        },
+        {
+          "id": "fbad7685-2715-11ef-8d2d-000c29cdc144",
+          "name": "Portal API",
+          "state": "operational",
+          "state_label": "Operational",
+          "description": "Monitor Document360 Portal API"
+        },
+        {
+          "id": "4eace4bb-2714-11ef-8d2d-000c29cdc144",
+          "name": "API Hub",
+          "state": "operational",
+          "state_label": "Operational",
+          "description": "Monitor Document360 API Hub"
+        },
+        {
+          "id": "bf134f75-2716-11ef-8d2d-000c29cdc144",
+          "name": "User Authentication",
+          "state": "operational",
+          "state_label": "Operational",
+          "description": "Monitors the User Authentication in Europe environment"
+        }
+      ]
+    },
+    {
+      "id": "13c85c86-2716-11ef-8d2d-000c29cdc144",
+      "name": "US",
+      "state": "operational",
+      "state_label": "Operational",
+      "description": "Monitor servers in US environment",
+      "children": [
+        {
+          "id": "5bb4b1f8-2716-11ef-8d2d-000c29cdc144",
+          "name": "Knowledge base - US",
+          "state": "operational",
+          "state_label": "Operational",
+          "description": "Monitors the Knowledge base in US environment"
+        },
+        {
+          "id": "838a3103-2716-11ef-8d2d-000c29cdc144",
+          "name": "Portal - US",
+          "state": "operational",
+          "state_label": "Operational",
+          "description": "Monitors the Portal in US environment"
+        },
+        {
+          "id": "9f250e12-2716-11ef-8d2d-000c29cdc144",
+          "name": "Portal API - US",
+          "state": "operational",
+          "state_label": "Operational",
+          "description": "Monitors the Portal API in US environment"
+        },
+        {
+          "id": "3708cceb-2716-11ef-8d2d-000c29cdc144",
+          "name": "API Hub - US",
+          "state": "operational",
+          "state_label": "Operational",
+          "description": "Monitors the API hub in US environment"
+        },
+        {
+          "id": "e4c3465d-2716-11ef-8d2d-000c29cdc144",
+          "name": "User Authentication - US",
+          "state": "operational",
+          "state_label": "Operational",
+          "description": "Monitors the User Authentication in US environment"
+        }
+      ]
+    },
+    {
+      "id": "fbba3564-7774-11f0-8d2d-000c29cdc144",
+      "name": "Canada",
+      "state": "operational",
+      "state_label": "Operational",
+      "children": [
+        {
+          "id": "97960cd6-7775-11f0-8d2d-000c29cdc144",
+          "name": "API Hub",
+          "state": "operational",
+          "state_label": "Operational"
+        },
+        {
+          "id": "a644622c-7775-11f0-8d2d-000c29cdc144",
+          "name": "Knowledge base",
+          "state": "operational",
+          "state_label": "Operational"
+        },
+        {
+          "id": "0cde3275-7776-11f0-8d2d-000c29cdc144",
+          "name": "Portal",
+          "state": "operational",
+          "state_label": "Operational"
+        },
+        {
+          "id": "22832d78-7776-11f0-8d2d-000c29cdc144",
+          "name": "Portal API",
+          "state": "operational",
+          "state_label": "Operational"
+        },
+        {
+          "id": "3101a98a-7776-11f0-8d2d-000c29cdc144",
+          "name": "User Authentication",
+          "state": "operational",
+          "state_label": "Operational"
+        }
+      ]
+    }
+  ],
+  "resolved_incidents": [
+    {
+      "id": "fde75a51-bb02-11f1-9adc-9600045d3be5",
+      "title": "Incident in Canada Environment",
+      "state": "resolved",
+      "state_changes": [
+        {
+          "state": "resolved",
+          "created_at": "2026-09-27T22:04:00+00:00",
+          "description": "Based on our investigation, the issue was caused by a Microsoft-initiated node upgrade. The upgrade was expected to be silent and non-disruptive; however, it unexpectedly impacted the application. We recycled the affected nodes, and the issue has since been resolved."
+        },
+        {
+          "state": "open",
+          "created_at": "2026-09-27T21:39:00+00:00",
+          "description": "We had an incident in Canada Environment around Sep 27, 2026, 22:39:20 UTC, were the there was connectivity issue was observed in the knowledgebase site and other services. "
+        }
+      ],
+      "affected_components": []
+    },
+    {
+      "id": "8682283a-abcf-11f1-9adc-9600045d3be5",
+      "title": "We are experiencing slowness in EU environment kb site",
+      "state": "closed",
+      "state_changes": [
+        {
+          "state": "closed",
+          "created_at": "2026-09-10T04:35:00+00:00",
+          "description": "Root cause was sustained latency degradation on the upstream Azure Cache for Redis instance. Elevated P95/P99 round-trip times on cache operations caused connection pool saturation and thread starvation in the application tier, surfacing as intermittent request slowness and downstream timeouts once operations exceeded configured client timeout thresholds.\r\n\r\nThe latency was not attributable to our workload — it originated from a platform-level Redis incident on the Azure side affecting the service backend. No configuration, deployment, or capacity change on our end contributed.\r\n\r\nAzure has remediated the underlying platform fault. Cache latency has returned to baseline, connection pools have recovered, and all services are operational with no residual error rate."
+        },
+        {
+          "state": "monitoring",
+          "created_at": "2026-09-08T21:31:00+00:00",
+          "description": "We have implemented mitigation measures and restored the service to normal operation. Our team is actively investigating the root cause and will share an update once identified."
+        },
+        {
+          "state": "investigating",
+          "created_at": "2026-09-08T20:49:00+00:00",
+          "description": "We are experiencing an incident in EU environment in KB site we are currently investigating the inicdent."
+        }
+      ],
+      "affected_components": []
+    },
+    {
+      "id": "1a0969ca-ac52-11f1-9adc-9600045d3be5",
+      "title": "Slowness and timeouts in US environment",
+      "state": "resolved",
+      "state_changes": [
+        {
+          "state": "resolved",
+          "created_at": "2026-09-09T14:30:00+00:00",
+          "description": "From approximately 13:15 UTC, customers in our US region experienced intermittent errors and slower than usual responses on knowledge base sites and other applications.\r\n\r\nThe cause was a database availability event. The database cluster changed its primary node several times in quick succession while operating at its capacity limit. During these transitions, application services were unable to obtain database connections, and some restarted repeatedly as a result, which extended the recovery period.\r\n\r\nWe have revisited the database cluster's capacity ceiling to provide additional headroom for scaling to avoid such incidents in the future. "
+        },
+        {
+          "state": "monitoring",
+          "created_at": "2026-09-09T12:35:00+00:00",
+          "description": "The issue was caused by a database event that resulted in a node reboot in the database cluster. Service has been restored, and the issue is now resolved. We are actively monitoring the situation to ensure"
+        },
+        {
+          "state": "open",
+          "created_at": "2026-09-09T12:24:00+00:00",
+          "description": "We have observed spike exceptions in US environment for all application. We are investigating this issue."
+        }
+      ],
+      "affected_components": []
+    },
+    {
+      "id": "6cd84f73-7e83-11f1-9adc-9600045d3be5",
+      "title": "KB site rendering issue",
+      "state": "closed",
+      "state_changes": [
+        {
+          "state": "closed",
+          "created_at": "2026-07-13T05:57:00+00:00",
+          "description": "Analysis: We identified an issue affecting Custom CSS that caused custom styles to not be applied correctly in KB site. The issue was traced to a recent update in our Safe HTML guardrails, which incorrectly treated valid custom CSS as unsafe and prevented those styles from being applied.\r\n\r\nResolved: We have updated the Safe HTML validation logic to correctly allow valid custom CSS while maintaining the intended security protections. The fix has been completed and is being rolled out to production. We will continue to monitor the deployment to ensure the issue is fully resolved and no further impact is observed."
+        },
+        {
+          "state": "resolutionInProgress",
+          "created_at": "2026-07-13T05:22:00+00:00",
+          "description": "We identified an issue affecting the Custom CSS processing, which caused custom styles to not be applied correctly in KB site. Our team investigated the root cause and prepared a fix."
+        }
+      ],
+      "affected_components": []
+    }
+  ],
+  "maintenances": []
+}

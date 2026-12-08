@@ -9,6 +9,7 @@ const SOURCE_FORMS = {
   statuspage: { label: "Atlassian Statuspage", address: "Status page address" },
   statusio: { label: "Status.io", address: "Status page address", fields: ["pageId"] },
   incidentio: { label: "incident.io", address: "Status page address", fields: ["widgetUrl"] },
+  adminlabs: { label: "AdminLabs", address: "Status page address", fields: ["pageId"] },
   rss: { label: "RSS or Atom feed", address: "Feed address", fields: ["activeWindowHours"] },
   json: { label: "Any JSON feed", address: "Feed address", fields: ["itemsPath", "idPath", "titlePath", "statusPath", "closedStatuses", "impactPath", "updatedPath", "messagePath", "urlPath"], connection: true },
   azuredevops: { label: "Azure DevOps", address: "Address", hint: "https://status.dev.azure.com", fields: ["geographies"] },

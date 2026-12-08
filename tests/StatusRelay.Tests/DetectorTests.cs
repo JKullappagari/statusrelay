@@ -146,6 +146,24 @@ public sealed class DetectorTests : IDisposable
     }
 
     [Fact]
+    public async Task An_AdminLabs_page_is_read_through_its_status_api()
+    {
+        const string page = """<html><head><title>Document360 Status</title></head><body><script>url: "/status/subscribe/id/107010e5-4082-11e8-88e9-000c29d658bc"</script></body></html>""";
+        var web = new FakeWeb
+        {
+            ["https://status.document360.com/"] = page,
+            ["https://status.document360.com/status/api/id/107010e5-4082-11e8-88e9-000c29d658bc"] = """{"status_page_id":"107010e5-4082-11e8-88e9-000c29d658bc","components":[]}""",
+        };
+
+        var result = await new SourceTypeDetector(web).DetectAsync("https://status.document360.com/", CancellationToken.None);
+
+        Assert.Equal(SourceTypes.AdminLabs, result.Type);
+        Assert.Equal("https://status.document360.com", result.Url);
+        Assert.Equal("Document360 Status", result.Name);
+        Assert.Equal("107010e5-4082-11e8-88e9-000c29d658bc", result.Settings["pageId"]);
+    }
+
+    [Fact]
     public async Task If_the_Zendesk_api_answers_with_something_else_nothing_is_suggested()
     {
         var web = new FakeWeb { ["https://status.zendesk.com/api/incidents/active"] = """{"error":"gone"}""", ["https://status.zendesk.com/"] = AppShell };

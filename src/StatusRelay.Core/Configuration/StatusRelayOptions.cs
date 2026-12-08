@@ -200,6 +200,7 @@ public static class SourceTypes
     public const string Statuspage = "statuspage";
     public const string StatusIo = "statusio";
     public const string IncidentIo = "incidentio";
+    public const string AdminLabs = "adminlabs";
     public const string Rss = "rss";
     public const string Json = "json";
     public const string AzureDevOps = "azuredevops";

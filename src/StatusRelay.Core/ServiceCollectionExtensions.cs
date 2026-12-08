@@ -78,6 +78,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ISourceAdapter, StatuspageAdapter>();
         services.AddSingleton<ISourceAdapter, StatusIoAdapter>();
         services.AddSingleton<ISourceAdapter, IncidentIoAdapter>();
+        services.AddSingleton<ISourceAdapter, AdminLabsAdapter>();
         services.AddSingleton<ISourceAdapter, JsonFeedAdapter>();
         services.AddSingleton<ConnectionAuthenticator>();
         services.AddSingleton<ISourceAdapter, AzureDevOpsAdapter>();

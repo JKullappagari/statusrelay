@@ -24,6 +24,7 @@ StatusRelay reads the public status pages of your providers (GitHub, Cloudflare,
 | `statuspage` | Atlassian Statuspage: GitHub, Cloudflare, Atlassian, Twilio, Grafana, SendGrid, ABBYY, Port and thousands more | Status page URL |
 | `statusio` | Status.io pages: HaloITSM, Discourse, Let's Encrypt | Status page URL (the page id is found automatically, or set `pageId`) |
 | `incidentio` | incident.io pages, for example OpenAI | Status page URL (reads its RSS feed), or set `widgetUrl` to use the Widget API |
+| `adminlabs` | AdminLabs pages, for example Document360 | Status page URL (the page id is found automatically, or set `pageId`) |
 | `rss` | Any RSS or Atom feed, for example Azure status | Feed URL |
 | `json` | Any JSON feed or REST API | URL plus field paths (see below) |
 | `auto` | Not sure | Status page URL; StatusRelay detects the type on the first check |

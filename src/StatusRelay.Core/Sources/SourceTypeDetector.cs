@@ -67,6 +67,16 @@ public sealed partial class SourceTypeDetector(IHttpClientFactory httpFactory)
         if (html.Contains("incident.io", StringComparison.OrdinalIgnoreCase))
             return new DetectionResult(SourceTypes.IncidentIo, baseUrl, TitleOf(html), [], "incident.io page (read through its RSS feed).");
 
+        // AdminLabs pages have no feed, but link to their own page id, whose JSON reply has everything.
+        if (AdminLabsAdapter.FindPageIdInHtml(html) is { } adminLabsId)
+        {
+            var origin = AdminLabsAdapter.Origin((finalUrl ?? new Uri(url)).ToString());
+            var api = await TryGetAsync(http, AdminLabsAdapter.ApiUrl(origin, adminLabsId), ct);
+            if (api is not null && IsJson(api) && api.Contains("\"status_page_id\"", StringComparison.Ordinal))
+                return new DetectionResult(SourceTypes.AdminLabs, origin, TitleOf(html), new() { ["pageId"] = adminLabsId },
+                    "AdminLabs page (read through its status API).");
+        }
+
         if (FeedLink().Match(html) is { Success: true } link)
         {
             var feedUrl = new Uri(new Uri(url), WebUtility.HtmlDecode(link.Groups["href"].Value)).ToString();
